@@ -15,5 +15,38 @@ export const data =[{
     name : "Dinesh C"
 },{
     id : 6,
-    name : "Sathish Kumar K"
-}]
+    name : "Satheesh Kumar M"
+}
+,{
+    id : 7,
+    name : "P.Vijay"
+}
+,{
+    id : 8,
+    name : "Sathish Kumar R"
+},{
+    id : 9,
+    name : "Karthika G K"
+},{
+    id : 10,
+    name : "Hemanth E"
+},{
+    id : 12,
+    name : "Ruchitha.A"
+},{
+    id : 13,
+    name : "Sathish.S"
+}
+,{
+    id : 14,
+    name : "Bharath Kumar NB"
+}
+,{
+    id : 15,
+    name : "Kishore Kumar"
+}
+,{
+    id : 16,
+    name : "Vignesh Palani"
+}
+]

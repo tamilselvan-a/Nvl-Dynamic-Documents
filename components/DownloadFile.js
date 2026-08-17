@@ -62,8 +62,7 @@ export const handleExport = async (
   const idxEnd = headerRow.values.indexOf("Plan end date");
   const idxDuration = headerRow.values.indexOf("Duration");
 
-  // Force duration column format
-  worksheet.getColumn(idxDuration).numFmt = "[h]:mm";
+
 
   // =========================
   // APPLY STYLING + DATA
@@ -95,50 +94,44 @@ export const handleExport = async (
         ? customizationValue
         : data.customization || "";
 
-      // Dates
-      row.getCell(idxStart).value = data.startDate
-        ? new Date(data.startDate)
-        : null;
+      // Dates — store as DD-MM-YYYY string to avoid serial number issue
+      const toDisplayDate = (dateStr) => {
+        if (!dateStr) return null;
+        const [y, m, d] = dateStr.split("-");
+        return `${d}-${m}-${y}`;
+      };
 
-      row.getCell(idxEnd).value = data.endDate
-        ? new Date(data.endDate)
-        : null;
-
-      row.getCell(idxStart).numFmt = "dd-mm-yyyy";
-      row.getCell(idxEnd).numFmt = "dd-mm-yyyy";
+      row.getCell(idxStart).value = toDisplayDate(data.startDate);
+      row.getCell(idxEnd).value = toDisplayDate(data.endDate);
 
       // =========================
       // DURATION → HH:mm CONVERSION
       // =========================
       const durationValue = Number(data.duration || 0);
 
-      /*if (!isNaN(durationValue)) {
-        const hhmm = convertToHHMM(durationValue);
-
-        // store as TEXT so Excel never treats it as date
-        row.getCell(idxDuration).value = hhmm;
+      if (!isNaN(durationValue) && durationValue !== 0) {
+        const rounded = Math.round(durationValue * 100) / 100;
+        row.getCell(idxDuration).value = rounded;
+        row.getCell(idxDuration).numFmt = Number.isInteger(rounded) ? "0" : "0.##";
       } else {
-        row.getCell(idxDuration).value = "";
-      }*/
-     if (!isNaN(durationValue)) {
-  const rounded = Math.round(durationValue * 100) / 100;
-
-  row.getCell(idxDuration).value = rounded; // numeric only
-  row.getCell(idxDuration).numFmt = "0.##"; // show clean format
-} else {
-  row.getCell(idxDuration).value = null;
-}
+        row.getCell(idxDuration).value = null;
+      }
 
       row.getCell(idxSubTask).font = { bold: true };
     }
   });
 
-  // Auto width
+  // Fixed width + wrapText, auto row height based on content
   worksheet.getColumn(idxCustomization).width = 60;
   worksheet.getColumn(idxCustomization).alignment = { wrapText: true };
-   worksheet.getColumn(idxStart).numFmt = "dd-mm-yyyy";
-      worksheet.getColumn(idxEnd).numFmt = "dd-mm-yyyy";
-worksheet.getColumn(idxDuration).numFmt = "0.##";
+
+  worksheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    const text = String(row.getCell(idxCustomization).value || "");
+    const lines = Math.ceil(text.length / 60) || 1;
+    row.height = Math.max(15, lines * 15);
+  });
+
   // =========================
   // EXPORT FILE
   // =========================
